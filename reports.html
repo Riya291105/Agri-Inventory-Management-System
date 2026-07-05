@@ -1,0 +1,228 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_icon %}file-earmark-bar-graph{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<!-- Download All -->
+<div class="alert alert-success d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <i class="bi bi-download me-2 fs-5"></i>
+        <strong>Download All Reports</strong> — Get a single PDF with all reports (multi-page)
+    </div>
+    <a href="{% url 'download_report_pdf' 'all' %}" class="btn btn-success px-4">
+        <i class="bi bi-file-earmark-pdf me-2"></i>Download ALL Reports PDF
+    </a>
+</div>
+
+<!-- CATEGORY REPORT -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-grid me-2"></i>Category-wise Report</span>
+        <a href="{% url 'download_report_pdf' 'category' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>Category</th><th>Products</th><th>Total Qty</th><th>Total Value</th><th>Total Sold</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in cat_report %}
+                    <tr>
+                        <td class="fw-semibold">
+                            {% if c.category == 'Seed' %}🌱{% elif c.category == 'Fertilizer' %}🧪{% else %}🔧{% endif %}
+                            {{ c.category }}
+                        </td>
+                        <td>{{ c.product_count }}</td>
+                        <td>{{ c.total_qty }}</td>
+                        <td class="text-primary fw-semibold">₹{{ c.total_value|floatformat:2 }}</td>
+                        <td>{{ c.sales_count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MOST SOLD -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-trophy me-2"></i>Most Sold Products</span>
+        <a href="{% url 'download_report_pdf' 'most_sold' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>#</th><th>Product</th><th>Category</th><th>Total Sold</th><th>Revenue</th><th>Profit</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in most_sold %}
+                    <tr>
+                        <td>
+                            {% if forloop.counter == 1 %}🥇
+                            {% elif forloop.counter == 2 %}🥈
+                            {% elif forloop.counter == 3 %}🥉
+                            {% else %}{{ forloop.counter }}{% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ s.product__name }}</td>
+                        <td>{{ s.product__category }}</td>
+                        <td><span class="badge bg-success">{{ s.total_sold }}</span></td>
+                        <td class="text-primary fw-semibold">₹{{ s.total_revenue|floatformat:2 }}</td>
+                        <td class="text-success fw-semibold">₹{{ s.total_profit|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">No sales data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- LEAST SOLD -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-arrow-down-circle me-2"></i>Least Sold Products</span>
+        <a href="{% url 'download_report_pdf' 'least_sold' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>#</th><th>Product</th><th>Category</th><th>Total Sold</th><th>Revenue</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in least_sold %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-semibold">{{ s.product__name }}</td>
+                        <td>{{ s.product__category }}</td>
+                        <td><span class="badge bg-warning text-dark">{{ s.total_sold }}</span></td>
+                        <td>₹{{ s.total_revenue|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No sales data yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- EXPIRED PRODUCTS -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,#C62828,#E53935)">
+        <span><i class="bi bi-exclamation-octagon me-2"></i>Expired Products ({{ expired.count }})</span>
+        <a href="{% url 'download_report_pdf' 'expired' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>#</th><th>Product</th><th>Category</th><th>Qty</th><th>Expiry Date</th><th>Days Expired</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in expired %}
+                    <tr class="table-danger">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-semibold">{{ p.name }}</td>
+                        <td>{{ p.category }}</td>
+                        <td>{{ p.quantity }}</td>
+                        <td class="text-danger fw-bold">{{ p.expiry_date }}</td>
+                        <td><span class="badge bg-danger">{{ today|timeuntil:p.expiry_date }} ago</span></td>
+                        <td>
+                            <a href="{% url 'delete_product' p.pk %}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash me-1"></i>Remove
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">✅ No expired products!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- LOW STOCK REPORT -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,#E65100,#FF8F00)">
+        <span><i class="bi bi-exclamation-triangle me-2"></i>Low Stock Report ({{ low_stock.count }})</span>
+        <a href="{% url 'download_report_pdf' 'stock' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>#</th><th>Product</th><th>Category</th><th>Current Qty</th><th>Threshold</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in low_stock %}
+                    <tr class="table-warning">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-semibold">{{ p.name }}</td>
+                        <td>{{ p.category }}</td>
+                        <td class="text-danger fw-bold">{{ p.quantity }}</td>
+                        <td>{{ p.low_stock_threshold }}</td>
+                        <td>
+                            <a href="{% url 'edit_product' p.pk %}" class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-arrow-up-circle me-1"></i>Restock
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">✅ All stock levels are healthy!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DATE-WISE SALES -->
+<div class="card-agri mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar3 me-2"></i>Date-wise Sales (Last 30 Days)</span>
+        <a href="{% url 'download_report_pdf' 'date_sales' %}" class="btn btn-light btn-sm">
+            <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-agri mb-0">
+                <thead>
+                    <tr><th>Date</th><th>No. of Sales</th><th>Revenue</th><th>Profit</th></tr>
+                </thead>
+                <tbody>
+                    {% for d in date_sales %}
+                    <tr>
+                        <td class="fw-semibold">{{ d.date }}</td>
+                        <td><span class="badge bg-primary">{{ d.count }}</span></td>
+                        <td class="text-primary fw-semibold">₹{{ d.revenue|floatformat:2 }}</td>
+                        <td class="text-success fw-semibold">₹{{ d.profit|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No sales in last 30 days.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

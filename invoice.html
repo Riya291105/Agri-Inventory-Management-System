@@ -1,0 +1,103 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Invoice {{ sale.invoice_number }}{% endblock %}
+{% block page_icon %}receipt{% endblock %}
+{% block page_title %}Invoice{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="{% url 'sales_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Sales
+            </a>
+            <a href="{% url 'invoice_pdf' sale.pk %}" class="btn btn-danger">
+                <i class="bi bi-file-pdf me-2"></i>Download PDF
+            </a>
+        </div>
+
+        <div class="card-agri">
+            <div class="card-body p-5">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <div style="font-size:3rem">🌾</div>
+                    <h3 class="text-success fw-bold">AgriInventory Management System</h3>
+                    <h5 class="text-muted">INVOICE</h5>
+                    <hr style="border-color:#4CAF50;border-width:2px">
+                </div>
+
+                <!-- Invoice Info -->
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <table class="table table-borderless table-sm">
+                            <tr><td class="fw-bold text-muted">Invoice No:</td><td class="fw-bold text-success">{{ sale.invoice_number }}</td></tr>
+                            <tr><td class="fw-bold text-muted">Customer:</td><td>{{ sale.customer_name }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-6 text-end">
+                        <table class="table table-borderless table-sm">
+                            <tr><td class="fw-bold text-muted">Date:</td><td>{{ sale.sale_date|date:"d M Y" }}</td></tr>
+                            <tr><td class="fw-bold text-muted">Time:</td><td>{{ sale.sale_date|time:"h:i A" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Items Table -->
+                <table class="table table-agri mb-4">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td class="fw-semibold">{{ sale.product.name }}</td>
+                            <td>{{ sale.product.category }}</td>
+                            <td>{{ sale.quantity_sold }}</td>
+                            <td>₹{{ sale.sale_price }}</td>
+                            <td class="fw-bold text-success">₹{{ sale.total_amount }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Totals -->
+                <div class="row justify-content-end">
+                    <div class="col-md-5">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td class="fw-bold">Subtotal:</td>
+                                <td class="text-end">₹{{ sale.total_amount }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Cost:</td>
+                                <td class="text-end text-muted">₹{% widthratio sale.cost_price 1 sale.quantity_sold %}</td>
+                            </tr>
+                            <tr class="border-top">
+                                <td class="fw-bold text-success fs-5">Profit:</td>
+                                <td class="text-end fw-bold text-success fs-5">₹{{ sale.profit }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                {% if sale.notes %}
+                <div class="alert alert-light border mt-2">
+                    <strong>Notes:</strong> {{ sale.notes }}
+                </div>
+                {% endif %}
+
+                <hr style="border-color:#4CAF50">
+                <div class="text-center text-muted">
+                    <p class="mb-0 fw-semibold text-success">Thank you for your business!</p>
+                    <small>AgriInventory System | Powered by Django</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Add Product{% endblock %}
+{% block page_icon %}plus-circle{% endblock %}
+{% block page_title %}Add / Update Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-agri">
+            <div class="card-header">
+                <i class="bi bi-box-seam me-2"></i>Product Details
+                <small class="text-white-50 ms-2">(If product already exists, stock will be updated)</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- PREDEFINED DROPDOWN -->
+                    <div class="mb-4">
+                        <label class="form-label">Quick Select Predefined Product</label>
+                        <select id="predefinedSelect" class="form-select form-select-lg">
+                            <option value="">— Select a predefined product or enter manually below —</option>
+                            <optgroup label="🌱 Seeds">
+                                {% for name, cat in predefined %}
+                                {% if cat == 'Seed' %}
+                                <option value="{{ name }}|{{ cat }}">{{ name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="🧪 Fertilizers">
+                                {% for name, cat in predefined %}
+                                {% if cat == 'Fertilizer' %}
+                                <option value="{{ name }}|{{ cat }}">{{ name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="🔧 Tools">
+                                {% for name, cat in predefined %}
+                                {% if cat == 'Tool' %}
+                                <option value="{{ name }}|{{ cat }}">{{ name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <hr class="my-3">
+                    <p class="text-muted small mb-3"><i class="bi bi-pencil me-1"></i>Or fill in manually:</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="nameInput" class="form-control" required placeholder="e.g., Wheat Seeds">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category <span class="text-danger">*</span></label>
+                            <select name="category" id="catInput" class="form-select" required>
+                                <option value="">Select category</option>
+                                {% for val, label in categories %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                            <input type="number" name="quantity" class="form-control" min="0" step="0.01" required value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sale Price (₹) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" name="price" class="form-control" min="0" step="0.01" required value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cost Price (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" name="cost_price" class="form-control" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Expiry Date <span class="text-muted">(optional)</span></label>
+                            <input type="date" name="expiry_date" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Low Stock Threshold</label>
+                            <input type="number" name="low_stock_threshold" class="form-control" value="10" min="0" step="0.01">
+                            <div class="form-text">Alert when quantity falls below this</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-check-circle me-2"></i>Save Product
+                        </button>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('predefinedSelect').addEventListener('change', function() {
+    const val = this.value;
+    if (!val) return;
+    const [name, cat] = val.split('|');
+    document.getElementById('nameInput').value = name;
+    document.getElementById('catInput').value = cat;
+});
+</script>
+{% endblock %}
